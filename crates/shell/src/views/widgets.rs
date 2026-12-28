@@ -11,6 +11,9 @@ use smooth_platform::media::{Button, Cmd, Player};
 use smooth_platform::wins::Win;
 
 const PAD: f32 = 18.0;
+const HIDDEN_COLS: usize = 5;
+const HIDDEN_CELL: f32 = 42.0;
+const HIDDEN_PAD: f32 = 12.0;
 const TOP: usize = 6;
 const TRANSPORT: f32 = 44.0;
 /// One window among those of an app.
@@ -37,6 +40,14 @@ pub fn size(st: &State, ctx: Ctx, w: &What) -> (f32, f32) {
             Island::Apps => {
                 let n = st.tasks_on(ctx.monitor).len().saturating_sub(ctx.apps).max(1);
                 (n.min(5) as f32 * 84.0 + 24.0, (n.div_ceil(5) as f32 * 86.0 + 24.0).min(max))
+            }
+            Island::HiddenIcons => {
+                let n = super::quick::tray(st).len();
+                if n == 0 {
+                    (200.0, 68.0)
+                } else {
+                    (n.min(HIDDEN_COLS) as f32 * HIDDEN_CELL + HIDDEN_PAD * 2.0, (n.div_ceil(HIDDEN_COLS) as f32 * HIDDEN_CELL + HIDDEN_PAD * 2.0).min(max))
+                }
             }
             _ => (300.0, 200.0),
         },
@@ -154,6 +165,21 @@ pub fn draw(ui: &mut Ui, w: &What) {
                 if !t.windows.is_empty() {
                     let col = if st.alert(t) { c.warn } else { c.accent };
                     ui.p.fill(rect(r.cx() - 3.0, r.y + 51.0, 6.0, 3.0), 1.5, col);
+                }
+            }
+        }
+        Island::HiddenIcons => {
+            let icons = super::quick::tray(st);
+            let mut area = ui.p.area().inset(HIDDEN_PAD, HIDDEN_PAD);
+            if icons.is_empty() {
+                ui.center(tr("No tray icons"), area, 13.0, 400, c.dim);
+            } else {
+                let cols = icons.len().min(HIDDEN_COLS);
+                for row in icons.chunks(cols) {
+                    let line = area.cut_top(HIDDEN_CELL);
+                    for (i, r) in row.iter().zip(line.columns(cols, 0.0)) {
+                        super::quick::tray_icon(ui, *i, r.center(38.0, 38.0));
+                    }
                 }
             }
         }
@@ -607,5 +633,27 @@ mod tests {
         st.cfg.home.media = true;
         ctx.h = 300.0;
         assert_eq!(size(&st, ctx, &what).1, 210.0);
+    }
+
+    #[test]
+    fn hidden_icons_grid_grows_up_to_five_columns() {
+        let mut st = example();
+        let ctx = Ctx { w: 1920.0, h: 1080.0, monitor: 1, apps: 1 };
+        let what = What::Widget(Island::HiddenIcons);
+        assert_eq!(size(&st, ctx, &what), (200.0, 68.0));
+        let mut icon = smooth_platform::tray::Icon::default();
+        icon.image = Some(smooth_platform::image::Pixels { w: 1, h: 1, bgra: vec![255; 4] }.into());
+        for _ in 0..3 {
+            st.tray.push(icon.clone());
+        }
+        // Hidden icons are excluded.
+        let mut hidden = icon.clone();
+        hidden.hidden = true;
+        st.tray.push(hidden);
+        assert_eq!(size(&st, ctx, &what), (3.0 * HIDDEN_CELL + HIDDEN_PAD * 2.0, HIDDEN_CELL + HIDDEN_PAD * 2.0));
+        for _ in 0..10 {
+            st.tray.push(icon.clone());
+        }
+        assert_eq!(size(&st, ctx, &what), (5.0 * HIDDEN_CELL + HIDDEN_PAD * 2.0, 3.0 * HIDDEN_CELL + HIDDEN_PAD * 2.0));
     }
 }

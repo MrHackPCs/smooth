@@ -293,6 +293,8 @@ Animation effects are switched off in Windows, so everything appears at once her
 Place on the screen = Lugar na tela
 Bottom = Embaixo
 Top = Em cima
+Left = Esquerda
+Right = Direita
 On every screen = Em todas as telas
 Open apps = Aplicativos abertos
 On the bar of each screen = Na barra de cada tela
@@ -555,3 +557,4 @@ km/h = km/h
 10 s = 10 s
 20 s = 20 s
 Auto = Auto
+Show hidden icons = Mostrar ícones ocultos

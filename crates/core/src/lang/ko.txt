@@ -291,6 +291,8 @@ Animation effects are switched off in Windows, so everything appears at once her
 Place on the screen = 화면 위치
 Bottom = 아래쪽
 Top = 위쪽
+Left = 왼쪽
+Right = 오른쪽
 On every screen = 모든 화면에 표시
 Open apps = 실행 중인 앱
 On the bar of each screen = 각 화면의 바에 표시할 앱
@@ -553,3 +555,4 @@ km/h = km/h
 10 s = 10초
 20 s = 20초
 Auto = 자동
+Show hidden icons = 숨겨진 아이콘 표시

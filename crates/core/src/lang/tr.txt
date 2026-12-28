@@ -292,6 +292,8 @@ Animation effects are switched off in Windows, so everything appears at once her
 Place on the screen = Ekrandaki konum
 Bottom = Alt
 Top = Üst
+Left = Sol
+Right = Sağ
 On every screen = Tüm ekranlarda göster
 Open apps = Açık uygulamalar
 On the bar of each screen = Her ekranın çubuğunda
@@ -554,3 +556,4 @@ km/h = km/h
 10 s = 10 sn
 20 s = 20 sn
 Auto = Otomatik
+Show hidden icons = Gizli simgeleri göster

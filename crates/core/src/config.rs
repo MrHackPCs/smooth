@@ -15,7 +15,12 @@ macro_rules! choice {
     };
 }
 
-choice!(Edge { Bottom, Top });
+choice!(Edge { Bottom, Top, Left, Right });
+impl Edge {
+    pub fn vertical(self) -> bool {
+        matches!(self, Edge::Left | Edge::Right)
+    }
+}
 choice!(
     /// Which open apps the bar of a screen shows, when there is one on every screen. `MainAndOwn`: all of them on the
     /// main one, elsewhere those with a window there. `Own`: on each those with a window there; pins stay on the main one.
@@ -104,6 +109,7 @@ pub enum Island {
     ScreenTime,
     Wallpaper,
     Tray,
+    HiddenIcons,
     ShowDesktop,
 }
 
@@ -121,6 +127,7 @@ impl Island {
         Island::ScreenTime,
         Island::Wallpaper,
         Island::Tray,
+        Island::HiddenIcons,
         Island::ShowDesktop,
     ];
     /// The pill and the apps are the bar itself; the rest can be switched off.
@@ -340,7 +347,7 @@ impl Default for Bar {
         use Island::*;
         Self {
             edge: Edge::Bottom,
-            order: vec![Disk, Memory, Cpu, Status, Pill, Apps, Ai],
+            order: vec![Disk, Memory, Cpu, Status, Pill, Apps, HiddenIcons],
             all_screens: true,
             apps_on: AppsOn::Everywhere,
             floating_panels: false,
@@ -498,6 +505,9 @@ mod tests {
         c.bar.pins = Some(vec!["a".into()]);
         assert!(!Config::parse("[bar]\nall_screens = false").bar.floating_panels);
         c.bar.floating_panels = true;
+        assert!(c.bar.order.contains(&Island::HiddenIcons));
+        assert!(!c.bar.order.contains(&Island::Ai));
+        c.bar.order.push(Island::Ai);
         assert!(!c.bar.order.contains(&Island::ShowDesktop));
         c.bar.order.push(Island::ShowDesktop);
         assert_eq!(Config::parse(&toml::to_string_pretty(&c).unwrap()), c);
@@ -551,6 +561,15 @@ mod tests {
         let copy = p.with_extension("broken.toml");
         assert_eq!(std::fs::read_to_string(&copy).unwrap(), "[look\ntint = 0.5");
         let _ = (std::fs::remove_file(p), std::fs::remove_file(copy));
+    }
+    #[test]
+    fn edges_round_trip() {
+        for (s, edge, vert) in [("bottom", Edge::Bottom, false), ("top", Edge::Top, false), ("left", Edge::Left, true), ("right", Edge::Right, true)] {
+            let c = Config::parse(&format!("[bar]\nedge = \"{s}\"\n"));
+            assert_eq!(c.bar.edge, edge);
+            assert_eq!(c.bar.edge.vertical(), vert);
+            assert_eq!(Config::parse(&toml::to_string_pretty(&c).unwrap()), c);
+        }
     }
     #[test]
     fn values_are_clamped() {

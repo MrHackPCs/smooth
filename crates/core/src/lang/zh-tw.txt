@@ -292,6 +292,8 @@ Animation effects are switched off in Windows, so everything appears at once her
 Place on the screen = 螢幕上的位置
 Bottom = 底部
 Top = 頂端
+Left = 左側
+Right = 右側
 On every screen = 在每個螢幕上顯示
 Open apps = 開啟的應用程式
 On the bar of each screen = 各螢幕工具列上顯示的應用程式
@@ -554,3 +556,4 @@ km/h = km/h
 10 s = 10 秒
 20 s = 20 秒
 Auto = 自動
+Show hidden icons = 顯示隱藏的圖示
