@@ -122,7 +122,7 @@ pub fn draw(ui: &mut Ui, i: Island) {
                 _ => None,
             },
             Island::Ai if st.cfg.ai.detail == Detail::Rings => Some(s.detail.clone()),
-            Island::ShowDesktop => Some(s.label.clone()),
+            Island::ShowDesktop | Island::HiddenIcons => Some(s.label.clone()),
             _ if vert && !s.detail.is_empty() => Some(s.detail.clone()),
             _ => None,
         };
@@ -189,6 +189,7 @@ fn whole(st: &State, i: Island) -> Option<(String, Act)> {
         Island::Github => w("GitHub"),
         Island::ScreenTime => w("Screen time"),
         Island::Wallpaper => w("Wallpaper"),
+        Island::HiddenIcons => Some((super::settings::island_name(i).into(), Act::Toggle(What::Widget(i)))),
         Island::ShowDesktop => Some((super::settings::island_name(i).into(), Act::ShowDesktop)),
         Island::Status | Island::Apps | Island::Tray => None,
     }
@@ -310,6 +311,15 @@ fn tray(f: &mut Flow, st: &State, ctx: Ctx) {
     f.gap(5.0);
 }
 
+fn hidden_glyph(edge: Edge) -> char {
+    match edge {
+        Edge::Bottom => g::UP,
+        Edge::Top => g::DOWN,
+        Edge::Left => g::RIGHT,
+        Edge::Right => g::LEFT,
+    }
+}
+
 fn island(f: &mut Flow, st: &State, ctx: Ctx, i: Island) {
     let c = f.c;
     let day = Date::of(st.now);
@@ -317,6 +327,7 @@ fn island(f: &mut Flow, st: &State, ctx: Ctx, i: Island) {
         Island::Pill => return pill(f, st),
         Island::Apps => return apps(f, st, ctx),
         Island::Tray => return tray(f, st, ctx),
+        Island::HiddenIcons => return f.add(H, |ui, r| ui.p.icon(hidden_glyph(st.cfg.bar.edge), r, 14.0, c.text)),
         Island::ShowDesktop => return f.add(H, |ui, r| ui.p.icon(g::SCREEN, r, 18.0, c.text)),
         Island::Status => {
             f.gap(6.0);
@@ -622,6 +633,7 @@ fn island_vertical(f: &mut VFlow, st: &State, ctx: Ctx, i: Island) {
         Island::Pill => return pill_vertical(f, st),
         Island::Apps => return apps_vertical(f, st, ctx),
         Island::Tray => return tray_vertical(f, st, ctx),
+        Island::HiddenIcons => return f.add(H, |ui, r| ui.p.icon(hidden_glyph(st.cfg.bar.edge), r, 14.0, c.text)),
         Island::ShowDesktop => return f.add(H, |ui, r| ui.p.icon(g::SCREEN, r, 18.0, c.text)),
         Island::Status => {
             f.gap(5.0);
@@ -1203,6 +1215,7 @@ mod tests {
         let look = smooth_platform::util::SystemLook { dark: true, transparency: true, animations: true, h24: true, language: "en", accent: None };
         let st = State::new(Default::default(), look);
         assert!(matches!(whole(&st, Island::ShowDesktop), Some((_, Act::ShowDesktop))));
+        assert!(matches!(whole(&st, Island::HiddenIcons), Some((_, Act::Toggle(What::Widget(Island::HiddenIcons))))));
     }
 
     #[test]

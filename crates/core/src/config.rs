@@ -109,6 +109,7 @@ pub enum Island {
     ScreenTime,
     Wallpaper,
     Tray,
+    HiddenIcons,
     ShowDesktop,
 }
 
@@ -126,6 +127,7 @@ impl Island {
         Island::ScreenTime,
         Island::Wallpaper,
         Island::Tray,
+        Island::HiddenIcons,
         Island::ShowDesktop,
     ];
     /// The pill and the apps are the bar itself; the rest can be switched off.
@@ -345,7 +347,7 @@ impl Default for Bar {
         use Island::*;
         Self {
             edge: Edge::Bottom,
-            order: vec![Disk, Memory, Cpu, Status, Pill, Apps, Ai],
+            order: vec![Disk, Memory, Cpu, Status, Pill, Apps, HiddenIcons],
             all_screens: true,
             apps_on: AppsOn::Everywhere,
             floating_panels: false,
@@ -503,6 +505,9 @@ mod tests {
         c.bar.pins = Some(vec!["a".into()]);
         assert!(!Config::parse("[bar]\nall_screens = false").bar.floating_panels);
         c.bar.floating_panels = true;
+        assert!(c.bar.order.contains(&Island::HiddenIcons));
+        assert!(!c.bar.order.contains(&Island::Ai));
+        c.bar.order.push(Island::Ai);
         assert!(!c.bar.order.contains(&Island::ShowDesktop));
         c.bar.order.push(Island::ShowDesktop);
         assert_eq!(Config::parse(&toml::to_string_pretty(&c).unwrap()), c);
